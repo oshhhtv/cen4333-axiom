@@ -1,0 +1,9 @@
+# Running the AXIOM console
+
+From the project root, initialise a local MySQL 8.4 database using **sql/README.md**. Python 3.12 is the reference runtime. Create a virtual environment with `python -m venv .venv`, activate it, and run `python -m pip install -r app/requirements.txt`. On Windows PowerShell, activate with `.\.venv\Scripts\Activate.ps1` (or invoke the environment's python.exe directly). On Linux/macOS use `source .venv/bin/activate`.
+
+Set AXIOM_DB_USER to a MySQL user with SELECT and INSERT privileges on the coursework database. In PowerShell: `$env:AXIOM_DB_USER = 'axiom_app'`; in Bash: `export AXIOM_DB_USER=axiom_app`. Optional settings: AXIOM_DB_HOST (default 127.0.0.1), AXIOM_DB_PORT (3306), AXIOM_DB_NAME (axiom_coursework). Run `python app/console.py` in a terminal at least 70 columns wide and 15 rows high. Enter the password when prompted. For unattended testing only, AXIOM_DB_PASSWORD can supply it. Do not put credentials in source or screenshots.
+
+The opening list reads MySQL in account ID order. Press A to open the form, enter a username and email, then Tab to Save and press Enter. Escape cancels. New accounts default to active. The confirmation identifies the generated ID. Press Q and run the command again to verify persistence. Up/Down scroll the list; R reloads it. Long names/email addresses are abbreviated in list columns.
+
+The console module handles keyboard input, validation and display. The accounts module opens a UTC MySQL session, lists accounts, and executes a parameterised INSERT. Autocommit makes each single-statement addition durable before the UI refreshes. The ID is obtained from the same cursor that performed the write. Duplicate submissions keep the form open. Editing, deletion, searching, moderation and summaries are separate roadmap items.
