@@ -1,6 +1,16 @@
 # Internal implementation description — working outline
 
-Planning checkpoint. Replace each prompt with the behaviour of the submitted build, using actual source paths, function names and SQL statements.
+## Implemented through the first console milestone
+
+The console runs as a Python process in the operator's terminal. At startup, app/console.py reads the MySQL configuration and prompts for a password when it has not been supplied. app/accounts.py opens a UTC session and lists accounts ordered by ID. The screen displays ID, username, email and administrative status. The database remains the source of truth: Refresh and a fresh process both execute the SELECT again.
+
+Pressing A opens a labelled username/email form. Save strips surrounding whitespace, validates the length and email format, and binds both values to an INSERT. The database supplies the primary key, creation time and active status. Autocommit commits that single statement; the application obtains the assigned ID from the insert cursor and rereads the list. A duplicate username or email leaves the form open with an explanatory message. Cancel returns to the list without submitting SQL. Quitting closes the connection.
+
+There is no separate database server inside the console executable. A fresh installation uses sql/schema.sql and sql/seed.sql on MySQL before the application starts. sql/account_history.sql demonstrates the LEFT JOIN, but the console summary screen is not yet implemented.
+
+## Items to complete for submission
+
+Use the prompts below to extend the report as the remaining features are tested.
 
 1. **Environment and reproduction.** Record tested OS, MySQL, language and connector versions; show dependency installation, example configuration, schema/seed order and launch command. Explain database access without including credentials.
 2. **Components and control flow.** Map menu dispatch, prompts/validation, database connection, query execution and row formatting to source files. Explain resource cleanup and how a menu action returns to the caller.
