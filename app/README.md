@@ -11,3 +11,9 @@ The console module handles keyboard input, validation and display. The accounts 
 ## Account management
 
 Use a terminal at least **76 columns by 18 rows**. Grant the coursework user SELECT, INSERT, UPDATE and DELETE on PlayerAccounts. The highlighted row is the target for E (edit) and D (delete). Use I for an exact numeric ID and U for an exact username (case-insensitive); L clears the filter. The field and query remain visible even when there are no results. In a form, Ctrl+U clears the focused text field. The edit form keeps the ID and creation time fixed; cycle the status with Space. Save refreshes the full list and selects the saved account. Deletion names the selected ID and username; only Y confirms it. Enter, N or Escape cancels. MySQL blocks deletion while moderation history exists.
+
+## Moderation and account summaries
+
+On the opening account list, select a player with the arrow keys, then press **M** for moderation or **S** for the read-only summary. **B** returns to accounts. The MySQL application user also needs SELECT, INSERT, UPDATE and DELETE on ModerationRecords. The summary includes email, created time, status and all moderation records, even when there are none.
+
+On the history screen, A adds a record, E edits the highlighted record, D asks for confirmation, and only Y deletes. Space toggles warning or suspension in the form. Enter a reason and optionally an expiry in UTC (YYYY-MM-DD HH:MM:SS). The database sets the recorded time and enforces a later expiry. Neither the record owner nor its creation time can be changed. Recording a suspension leaves the player's administrative status unchanged. The history list previews reasons; open the summary and scroll to read long entries.
