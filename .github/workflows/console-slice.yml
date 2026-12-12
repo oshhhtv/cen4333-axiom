@@ -1,0 +1,49 @@
+name: Console walkthrough
+on: [pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  walkthrough:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ephemeral-test-only
+          MYSQL_ROOT_HOST: '%'
+          MYSQL_DATABASE: axiom_console_ci
+        ports:
+          - 33060:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval=5s --health-timeout=5s --health-retries=24
+    env:
+      AXIOM_DB_HOST: 127.0.0.1
+      AXIOM_DB_PORT: 33060
+      AXIOM_DB_USER: root
+      AXIOM_DB_PASSWORD: ephemeral-test-only
+      AXIOM_DB_NAME: axiom_console_ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install terminal and application dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xterm xvfb tmux xauth imagemagick
+          python -m pip install -r app/requirements.txt
+      - name: Seed the disposable MySQL instance
+        env:
+          MYSQL_PWD: ephemeral-test-only
+        run: |
+          mysql -h 127.0.0.1 -P 33060 -u root axiom_console_ci < sql/schema.sql
+          mysql -h 127.0.0.1 -P 33060 -u root axiom_console_ci < sql/seed.sql
+      - name: Exercise the console and photograph its display
+        run: xvfb-run -a -s '-screen 0 1120x650x24' python tests/console_walkthrough.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: console-screenshots
+          path: captures/*.png
+          if-no-files-found: error
