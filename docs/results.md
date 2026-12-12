@@ -6,11 +6,15 @@ GitHub Actions ran tests/verify_mysql.py on MySQL 8.4.13. All 13 checks passed. 
 
 ## Milestone 2 — console
 
-On Ubuntu 24.04 with Python 3.12, MySQL Connector/Python 9.2.0 and a MySQL 8.4 service, the [live walkthrough](https://github.com/oshhhtv/cen4333-axiom/actions/runs/48911618381/job/150428156694?pr=4) passed. It seeded Nova and Relay, submitted Vector via the terminal form, observed generated ID 3, quit to the shell, relaunched and re-read ID 3. A separate connection confirmed its email and active status. Four [screenshots and captions](../evidence/ledger.md) document the run. Editing has not yet been tested or implemented.
+On Ubuntu 24.04 with Python 3.12, MySQL Connector/Python 9.2.0 and a MySQL 8.4 service, the [live walkthrough](https://github.com/oshhhtv/cen4333-axiom/actions/runs/48911618381/job/150428156694?pr=4) passed. It seeded Nova and Relay, submitted Vector via the terminal form, observed generated ID 3, quit to the shell, relaunched and re-read ID 3. A separate connection confirmed its email and active status. Four [screenshots and captions](../evidence/ledger.md) document the run. The later milestone below covers editing.
+
+## Milestone 3 — account management
+
+The [MySQL terminal walkthrough](https://github.com/oshhhtv/cen4333-axiom/actions/runs/48912929126?pr=6) exercised exact ID/name lookup, no-match feedback, renaming Vector #3 to VectorPrime, changing its status to suspended, restarting the app, cancelling a deletion and then confirming it. It also attempted to delete Relay (with history), submitted duplicate usernames/emails, and recovered from invalid input. After the console exited, an independent SQL connection verified that the two original accounts and Relay’s two original moderation records remained. See the ledger for the before/after captures.
 
 ## Remaining scope
 
-Search, account edits/deletion, moderation management and summaries are not yet implemented in the console. They are planned future milestones, not verified features. Linux is the CI reference environment; a Windows runtime check is still pending. Full-width email addresses are abbreviated in the list.
+Moderation management and joined account summaries are not yet implemented in the console. They are planned future milestones, not verified features. Linux is the CI reference environment; a Windows runtime check is still pending. Full-width email addresses are abbreviated in the list.
 
 ## Final submission checklist
 
@@ -18,6 +22,6 @@ For the final run record: release commit, operating system, database and runtime
 
 | Feature or check | Steps / case ID | Expected | Actual | Status | Evidence / issue |
 |---|---|---|---|---|---|
-| Added account survives restart | A02 / V03 | Same ID and values after relaunch | ID 3, Vector, active and matching email | Passed for insert; post-edit check pending | [Ledger](../evidence/ledger.md) |
+| Added account survives restart | A02 / V03 | Same ID and values after relaunch | ID 3, Vector, active and matching email | Passed after insert and after edit | [Ledger](../evidence/ledger.md) |
 
 For every failed or incomplete item describe the exact trigger, expected and observed behaviour, impact, workaround if tested, and remaining work. For a fix, record the retest separately. Report planned exclusions (authentication, automatic moderation enforcement, networking and game integration) separately. If all required features pass, say so only after running the checks.

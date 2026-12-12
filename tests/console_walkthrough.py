@@ -75,6 +75,46 @@ try:
         assert cur.fetchall()==[(3,"vector@example.invalid","active")]
     db.close()
     print("PASS: list seeded rows; add via form; quit and relaunch; ID 3 and values persist; independent SQL read confirms row.")
+    start();visible("Player accounts (3)","Vector")
+    # Exercise the account workflow on the same seeded DB. Every capture comes
+    # from the live process; direct SQL below verifies the final state independently.
+    def search(key, term):
+        send(key); visible("Search accounts by"); literal(term); send("Enter")
+        visible("Search complete.", " = " + term)
+    search("i","3"); visible("Player accounts (1)","Vector"); capture("A03-find-id")
+    search("u","vector"); visible("Player accounts (1)","Vector"); capture("A04a-find-username")
+    search("u","absent"); visible("No matching accounts."); capture("A04b-no-match")
+    search("i","3");send("e");visible("Edit player account #3")
+    send("C-u");literal("VectorPrime");send("Tab","Tab","Space","Tab","Enter")
+    visible("Saved account #3: VectorPrime.","suspended");capture("A05-edited")
+    send("q");visible("AXIOM console closed.");start()
+    visible("Player accounts (3)","VectorPrime","suspended")
+    assert any(line.split()[:4]==["3","VectorPrime","vector@example.invalid","suspended"] for line in pane().splitlines())
+    capture("V03-edited-relaunch")
+    search("i","3");send("d");visible("Delete account #3: VectorPrime?")
+    capture("A06a-confirm");send("Enter");visible("Deletion cancelled.","VectorPrime");capture("A06b-cancel")
+    send("d");visible("Delete account #3: VectorPrime?");send("y");visible("Deleted account #3.","No matching accounts.");capture("A07-deleted")
+    search("i","2");send("d");visible("Delete account #2: Relay?");send("y")
+    visible("Cannot delete #2: moderation history exists.","Relay");capture("V02-restricted")
+    send("a");visible("Add player account");literal("nova");send("Tab");literal("new@example.invalid")
+    send("Tab","Enter");visible("Username or email already exists.");capture("V01a-duplicate-name")
+    send("Tab","Tab","C-u");literal("FreshName");send("Tab","C-u");literal("relay@example.invalid")
+    send("Tab","Enter");visible("Username or email already exists.","FreshName","relay@example.invalid")
+    capture("V01b-duplicate-email")
+    send("Tab","Tab","C-u","Tab","Tab","Enter");visible("Username must contain");capture("V04a-required")
+    send("Escape");visible("Cancelled.");send("i");visible("Search accounts by ID");literal("abc");send("Enter")
+    visible("Enter a positive account ID.");capture("V04b-invalid-id")
+    send("C-u");literal("1");send("Enter");visible("Search complete.","Nova")
+    capture("V04c-recovery");send("q");visible("AXIOM console closed.")
+    db=connector.connect(host=os.environ["AXIOM_DB_HOST"],port=int(os.environ["AXIOM_DB_PORT"]),
+        user=os.environ["AXIOM_DB_USER"],password=os.environ["AXIOM_DB_PASSWORD"],database=os.environ["AXIOM_DB_NAME"])
+    with db.cursor() as cur:
+        cur.execute("SELECT account_id,username FROM PlayerAccounts ORDER BY account_id")
+        assert cur.fetchall()==[(1,"Nova"),(2,"Relay")]
+        cur.execute("SELECT record_id,account_id FROM ModerationRecords ORDER BY record_id")
+        assert cur.fetchall()==[(1,2),(2,2)]
+    db.close()
+    print("PASS: search by ID/name; no match; edit and restart; cancel and confirm deletion; restricted parent; duplicate/invalid input; both seed accounts and history intact.")
 finally:
     tm("kill-server")
     proc.wait(timeout=10)

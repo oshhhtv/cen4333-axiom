@@ -2,28 +2,28 @@
 
 Capture the actual running console against MySQL. Every row starts **Planned**. Replace the dash with links to the PNG(s) and record the source commit and actual outcome when captured. Use the ID as the filename prefix, e.g. screenshots/A02a-enter.png and screenshots/A02b-saved.png. Split a sequence if a single screenshot would be too small to read. Keep the prompt, entered value, selected record ID and result visible. Use fictional data and omit connection credentials.
 
-Milestone 2 evidence: [walkthrough run 48911618381](https://github.com/oshhhtv/cen4333-axiom/actions/runs/48911618381?pr=4), tested revision 90a2f27. The four PNGs below are actual Xterm screenshots captured against the seeded MySQL service.
+Milestone 3 captures: [console walkthrough](https://github.com/oshhhtv/cen4333-axiom/actions/runs/48912929126?pr=6), revision f47bdd8. All links below are PNGs from this run on MySQL 8.4. Earlier Milestone 2 captures remain in the parent screenshots folder.
 
 | ID | Demonstration | What must be legible | State | File(s), commit and result |
 |---|---|---|---|---|
 | U01 | Launch and navigation | Main menu, Accounts and Moderation options, summary and exit; capture clean exit if available | Planned | — |
-| A01 | View all accounts | Multiple seeded rows with distinct IDs and usernames | Captured | [Opening list](screenshots/A01-list.png): Nova #1 and Relay #2. |
-| A02 | Add account | Enter a unique demo username; show its assigned ID in the refreshed list | Captured | [Completed form](screenshots/A02a-form.png) and [saved result](screenshots/A02b-saved.png): Vector receives ID 3. |
-| A03 | Search by ID | ID input and matching player | Planned | — |
-| A04 | Search by username | Username input, matching player; also show no-match message | Planned | — |
-| A05 | Edit account | Same ID before and after a username or status change | Planned | — |
-| A06 | Cancel deletion | Confirmation prompt, cancellation and player still present | Planned | — |
-| A07 | Delete account | Confirm deletion of a disposable player with no history, then search the same ID and show absence | Planned | — |
+| A01 | View all accounts | Multiple seeded rows with distinct IDs and usernames | Captured | [A01-list](screenshots/m3/A01-list.png). Seed accounts Nova and Relay. |
+| A02 | Add account | Enter a unique demo username; show its assigned ID in the refreshed list | Captured | [A02a-form](screenshots/m3/A02a-form.png) · [A02b-saved](screenshots/m3/A02b-saved.png). Vector is added with ID 3. |
+| A03 | Search by ID | ID input and matching player | Captured | [A03-find-id](screenshots/m3/A03-find-id.png). ID 3 returns Vector. |
+| A04 | Search by username | Username input, matching player; also show no-match message | Captured | [A04a-find-username](screenshots/m3/A04a-find-username.png) · [A04b-no-match](screenshots/m3/A04b-no-match.png). Case-insensitive exact username finds Vector; absent returns no rows. |
+| A05 | Edit account | Same ID before and after a username or status change | Captured | [A03-find-id](screenshots/m3/A03-find-id.png) · [A05-edited](screenshots/m3/A05-edited.png). Compare ID 3 in the ID search with the edited row: VectorPrime, suspended. |
+| A06 | Cancel deletion | Confirmation prompt, cancellation and player still present | Captured | [A06a-confirm](screenshots/m3/A06a-confirm.png) · [A06b-cancel](screenshots/m3/A06b-cancel.png). Confirmation identifies ID 3; default cancellation preserves it. |
+| A07 | Delete account | Confirm deletion of a disposable player with no history, then search the same ID and show absence | Captured | [A07-deleted](screenshots/m3/A07-deleted.png). Confirmed deletion removes ID 3 from the filtered result. |
 | M01 | List moderation history | Selected player's ID and at least two records with distinct record IDs | Planned | — |
 | M02 | Add moderation record | Show action/reason input and saved row for the selected account; include a blank expiry case | Planned | — |
 | M03 | Edit moderation record | Same record ID with original and updated values; include a populated expiry case | Planned | — |
 | M04 | Delete moderation record | Record identified before deletion, then absent from refreshed history; another record remains | Planned | — |
 | S01 | View joined summary | Player header with both moderation entries under the correct account | Planned | — |
 | S02 | View empty summary | A player with no moderation records still appears with an empty-history message | Planned | — |
-| V01 | Reject duplicate account details | Try an existing username, then an existing email; show rejection and no added row | Planned | — |
-| V02 | Restrict account deletion | Attempt to delete an account with history; show error, unchanged account and intact history | Planned | — |
-| V03 | Verify persistence | Close and relaunch the app; retrieve the same ID and previously edited value | Partial | [Fresh process](screenshots/V03-relaunch.png): same ID 3, email and status after insert. Repeat following an edit in Milestone 3. |
-| V04 | Reject invalid or missing input | Show a representative blank required field and invalid menu or field choice; demonstrate recovery | Planned | — |
+| V01 | Reject duplicate account details | Try an existing username, then an existing email; show rejection and no added row | Captured | [V01a-duplicate-name](screenshots/m3/V01a-duplicate-name.png) · [V01b-duplicate-email](screenshots/m3/V01b-duplicate-email.png). Duplicate username and duplicate email are both refused; neither adds a row. |
+| V02 | Restrict account deletion | Attempt to delete an account with history; show error, unchanged account and intact history | Captured | [V02-restricted](screenshots/m3/V02-restricted.png). MySQL rejects deleting Relay. Independent SQL confirms both history rows remain. |
+| V03 | Verify persistence | Close and relaunch the app; retrieve the same ID and previously edited value | Captured | [V03-edited-relaunch](screenshots/m3/V03-edited-relaunch.png) · [V03-relaunch](screenshots/m3/V03-relaunch.png). Same account after restart, both before and after editing. |
+| V04 | Reject invalid or missing input | Show a representative blank required field and invalid menu or field choice; demonstrate recovery | Captured | [V04a-required](screenshots/m3/V04a-required.png) · [V04b-invalid-id](screenshots/m3/V04b-invalid-id.png) · [V04c-recovery](screenshots/m3/V04c-recovery.png). Required-name and invalid-ID errors; corrected search returns Nova. |
 
 Capture order matters: record the populated summary and restricted-delete case before removing moderation history. Use a separate disposable player for successful account deletion. For SQL-only checks (e.g. forcing an orphan insert), save the test result separately; it does not substitute for application screenshots.
 

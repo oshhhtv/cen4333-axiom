@@ -8,6 +8,12 @@ Pressing A opens a labelled username/email form. Save strips surrounding whitesp
 
 There is no separate database server inside the console executable. A fresh installation uses sql/schema.sql and sql/seed.sql on MySQL before the application starts. sql/account_history.sql demonstrates the LEFT JOIN, but the console summary screen is not yet implemented.
 
+## Account management
+
+The list highlights the selected account. Searches keep the criterion visible and distinguish an empty result from an empty database. The ID form accepts positive integers in the unsigned MySQL range; the username form uses an exact comparison with the table’s case-insensitive collation. The only dynamic column name comes from a fixed mapping. The search term is passed separately as a bound parameter.
+
+Edit pre-fills the username, email and current status. Saving runs an UPDATE using the original account ID, then refreshes the list and selects that ID. The primary key and creation time are never updated. The delete prompt shows the ID and username; Enter cancels and only an explicit Y issues a DELETE. The application translates MySQL error 1451 into a message about moderation history, then reloads the account from MySQL. It never removes history on the user's behalf.
+
 ## Items to complete for submission
 
 Use the prompts below to extend the report as the remaining features are tested.
