@@ -8,4 +8,4 @@ Work one milestone at a time. Open an issue containing its acceptance checks, cr
 
 **Repository layout:** `sql/` holds separately readable schema and seed scripts; `app/` holds console, validation and database access code; `tests/` holds repeatable checks; `evidence/screenshots/` holds actual application captures. Keep passwords and machine-specific settings outside Git. Use only fictional, non-sensitive demo data.
 
-**Current scope:** the schema and seed are implemented. The console supports account CRUD and search. Moderation management and joined account summaries are the next milestone. No gameplay systems, authentication or automatic enforcement are in scope.
+**Current scope:** the schema and seed are implemented. The console supports account CRUD and search. Select a player to manage moderation records (M) or view a read-only account summary (S). A player with no history still appears in the summary. No gameplay systems, authentication or automatic enforcement are in scope.

@@ -6,6 +6,7 @@ import re
 import sys
 
 import mysql.connector
+from moderation import account_view
 from accounts import add_account, connect, delete_account, find_accounts, list_accounts, update_account
 
 
@@ -70,7 +71,7 @@ def application(screen, db):
                      curses.A_REVERSE if i==selected else curses.A_NORMAL)
             if not rows: draw(screen, 6, 2, "No matching accounts." if query else "No player accounts.")
             draw(screen,h-3,2,"[A] Add   [E] Edit   [D] Delete   [I] Find ID   [U] Find username")
-            draw(screen,h-2,2,"Up/Down: select   [L] List all   [R] Refresh   [Q] Quit")
+            draw(screen,h-2,2,"[M] Moderation   [S] Summary   [L] All   [R] Refresh   Up/Down   [Q] Quit")
         elif mode == "search":
             draw(screen,3,2,"Search accounts by "+field,curses.A_BOLD)
             draw(screen,5,2,field+":"); draw(screen,5,14,values[0][-48:].ljust(48),curses.A_REVERSE)
@@ -107,6 +108,10 @@ def application(screen, db):
                 mode,values,message="search",[""],""
             elif key in ('l','L','r','R'):
                 show_list("List refreshed from MySQL.",clear=key.lower()=="l")
+            elif rows and key in ('m','M','s','S'):
+                pk=rows[selected][0]
+                account_view(screen,db,pk,key.lower()=='s',draw)
+                show_list('Returned to accounts.',pk)
             elif rows and key in ('e','E','d','D'):
                 target=rows[selected]
                 mode="edit" if key.lower()=="e" else "delete"
