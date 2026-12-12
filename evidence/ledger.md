@@ -1,6 +1,6 @@
 # Application screenshot ledger
 
-Capture the actual running console against MySQL. Every row starts **Planned**. Replace the dash with links to the PNG(s) and record the source commit and actual outcome when captured. Use the ID as the filename prefix, e.g. screenshots/A02a-enter.png and screenshots/A02b-saved.png. Split a sequence if a single screenshot would be too small to read. Keep the prompt, entered value, selected record ID and result visible. Use fictional data and omit connection credentials.
+The 18 cases below link to 28 distinct full-resolution images of the running console. Read the screenshots in row order, comparing the same account or moderation ID across changes. All player data is fictional.
 
 Milestone 3 captures: [console walkthrough](https://github.com/oshhhtv/cen4333-axiom/actions/runs/48912929126?pr=6), revision f47bdd8. The m3/ links are PNGs from this run on MySQL 8.4. Earlier Milestone 2 captures remain in the parent screenshots folder.
 
@@ -26,7 +26,3 @@ Milestone 4 captures: [MySQL console walkthrough](https://github.com/oshhhtv/cen
 | V02 | Restrict account deletion | Attempt to delete an account with history; show error, unchanged account and intact history | Captured | [V02-restricted](screenshots/m3/V02-restricted.png). MySQL rejects deleting Relay. Independent SQL confirms both history rows remain. |
 | V03 | Verify persistence | Close and relaunch the app; retrieve the same ID and previously edited value | Captured | [V03-edited-relaunch](screenshots/m3/V03-edited-relaunch.png) · [V03-relaunch](screenshots/m3/V03-relaunch.png). Same account after restart, both before and after editing. |
 | V04 | Reject invalid or missing input | Show a representative blank required field and invalid menu or field choice; demonstrate recovery | Captured | [V04a-required](screenshots/m3/V04a-required.png) · [V04b-invalid-id](screenshots/m3/V04b-invalid-id.png) · [V04c-recovery](screenshots/m3/V04c-recovery.png). Required-name and invalid-ID errors; corrected search returns Nova. |
-
-Capture order matters: record the populated summary and restricted-delete case before removing moderation history. Use a separate disposable player for successful account deletion. For SQL-only checks (e.g. forcing an orphan insert), save the test result separately; it does not substitute for application screenshots.
-
-At release, read every caption against its image, verify the displayed state matches the reported result, and open every linked file from the extracted ZIP.
