@@ -1,7 +1,7 @@
 # AXIOM Player Account Management System
 ## What works, evidence and limitations · CEN4333
 
-All four interface functions in the retained project proposal were demonstrated on Linux with MySQL: manage accounts, manage their moderation records, view joined summaries, and navigate between those screens. The two tables, fictional seed data, parameterised CRUD operations and persistent storage are implemented. This report covers the running project; the final ZIP extraction rehearsal is a separate release check.
+All four interface functions in the retained project proposal were demonstrated on Linux with MySQL: manage accounts, manage their moderation records, view joined summaries, and navigate between those screens. The two tables, fictional seed data, parameterised CRUD operations and persistent storage are implemented. The submission rehearsal repeats the database and console checks from the extracted ZIP.
 
 ### Test conditions and evidence
 
@@ -35,4 +35,4 @@ To repeat the two workflows on a pull request, run **MySQL foundation** and **Co
 - **Terminal display:** Use at least 76 columns by 18 rows. Long usernames and emails are abbreviated in the account list; the edit form contains the full values and the summary wraps email and reason text. Search is exact; it does not perform substring matching.
 - **Operation:** The prototype assumes an available MySQL service. It reports a connection error and exits if the database is unavailable. Multi-operator conflict handling and recovery from a connection loss during a form were not tested.
 - **Proposal exclusions:** Authentication, automatic suspension enforcement, a network service for players and integration with the AXIOM game were expressly outside scope. A moderation entry is historical information, not an automatic status change.
-- **Submission:** No required CRUD or summary feature failed in the recorded Linux walkthrough. Running the application from the extracted final ZIP and checking its contents remain Milestone 6 tasks.
+- **Submission:** No required CRUD or summary feature failed in the recorded Linux walkthrough. The submission workflow releases the ZIP as an artifact only after the extracted files pass the database and console walkthroughs.

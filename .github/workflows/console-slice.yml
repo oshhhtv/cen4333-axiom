@@ -29,21 +29,38 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Build and extract the submission outside the checkout
+        run: |
+          python tests/package_submission.py "$RUNNER_TEMP/CEN4333-AXIOM-Submission.zip"
+          mkdir "$RUNNER_TEMP/rehearsal"
+          unzip -q "$RUNNER_TEMP/CEN4333-AXIOM-Submission.zip" -d "$RUNNER_TEMP/rehearsal"
+          echo "EXTRACTED_ROOT=$RUNNER_TEMP/rehearsal/cen4333-axiom" >> "$GITHUB_ENV"
+          sha256sum "$RUNNER_TEMP/CEN4333-AXIOM-Submission.zip"
       - name: Install terminal and application dependencies
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq xterm xvfb tmux xauth imagemagick
+          cd "$EXTRACTED_ROOT"
           python -m pip install -r app/requirements.txt
       - name: Seed the disposable MySQL instance
         env:
           MYSQL_PWD: ephemeral-test-only
         run: |
+          cd "$EXTRACTED_ROOT"
+          MYSQL_PORT=33060 python tests/verify_mysql.py
           mysql -h 127.0.0.1 -P 33060 -u root axiom_console_ci < sql/schema.sql
           mysql -h 127.0.0.1 -P 33060 -u root axiom_console_ci < sql/seed.sql
       - name: Exercise the console and photograph its display
-        run: xvfb-run -a -s '-screen 0 1120x650x24' python tests/console_walkthrough.py
+        run: |
+          cd "$EXTRACTED_ROOT"
+          xvfb-run -a -s '-screen 0 1120x650x24' python tests/console_walkthrough.py
       - uses: actions/upload-artifact@v4
         with:
           name: console-screenshots
-          path: captures/*.png
+          path: ${{ env.EXTRACTED_ROOT }}/captures/*.png
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CEN4333-submission
+          path: ${{ runner.temp }}/CEN4333-AXIOM-Submission.zip
           if-no-files-found: error
