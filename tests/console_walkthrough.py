@@ -115,6 +115,37 @@ try:
         assert cur.fetchall()==[(1,2),(2,2)]
     db.close()
     print("PASS: search by ID/name; no match; edit and restart; cancel and confirm deletion; restricted parent; duplicate/invalid input; both seed accounts and history intact.")
+    start();visible("Player accounts (2)","[M] Moderation","[S] Summary","[Q] Quit")
+    capture("U01a-navigation");send("s");visible("Account summary","Account #1: Nova","No moderation history.")
+    capture("S02-empty");send("b");visible("Returned to accounts.")
+    search("i","2");send("s");visible("Account summary","Account #2: Relay","Moderation records (2)","#1  warning","#2  suspension")
+    capture("S01-populated");send("b");visible("Returned to accounts.");send("m")
+    visible("Moderation history","Account #2: Relay","Moderation records (2)","#1","#2");capture("M01-history")
+    send("a");visible("Add moderation record");send("Tab");literal("Practice lobby spam")
+    send("Tab","Tab");capture("M02a-form");send("Enter");visible("Saved record #3.","Practice lobby spam","Expires: none")
+    capture("M02b-saved");send("e");visible("Edit record #3");send("Space","Tab","C-u");literal("Repeated practice lobby spam")
+    send("Tab");literal("2099-12-31 23:59:59");send("Tab","Enter")
+    visible("Saved record #3.","Repeated practice lobby spam","2099-12-31 23:59:59");capture("M03-edited")
+    send("b");visible("Returned to accounts.");send("q");visible("AXIOM console closed.");start()
+    search("i","2");send("s");visible("Account summary","Account #2: Relay","#3  suspension","Repeated practice lobby spam","2099-12-31 23:59:59")
+    send("b");visible("Returned to accounts.");send("m");visible("Moderation records (3)")
+    send("Down","Down","d");visible("Delete record #3 for account #2?");capture("M04a-confirm")
+    send("n");visible("Deletion cancelled.","Repeated practice lobby spam")
+    send("d");visible("Delete record #3 for account #2?");send("y");visible("Deleted record #3.","Moderation records (2)")
+    assert "Repeated practice lobby spam" not in pane();capture("M04b-deleted")
+    send("b");visible("Returned to accounts.");send("q");visible("AXIOM console closed.");capture("U01b-exit")
+    # Check cross-account update/delete attempts with the same SQL functions the UI uses.
+    sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"app"))
+    from moderation import fetch,save,remove
+    db=connector.connect(host=os.environ["AXIOM_DB_HOST"],port=int(os.environ["AXIOM_DB_PORT"]),
+        user=os.environ["AXIOM_DB_USER"],password=os.environ["AXIOM_DB_PASSWORD"],database=os.environ["AXIOM_DB_NAME"])
+    baseline=fetch(db,2)
+    assert [r[5] for r in baseline]==[1,2] and all(r[4]=="active" for r in baseline)
+    assert fetch(db,1)[0][5] is None
+    save(db,1,1,"warning","Wrong account test",None)
+    assert not remove(db,1,1) and fetch(db,2)==baseline
+    db.rollback();db.close()
+    print("PASS: moderation CRUD, nullable and populated expiry, restart persistence, cancelled and confirmed deletion, LEFT JOIN summaries, owner isolation, unchanged account status and clean exit.")
 finally:
     tm("kill-server")
     proc.wait(timeout=10)
