@@ -6,7 +6,7 @@ Set AXIOM_DB_USER to a MySQL user with SELECT, INSERT, UPDATE and DELETE privile
 
 The opening list reads MySQL in account ID order. Press A to open the form, enter a username and email, then Tab to Save and press Enter. Escape cancels. New accounts default to active. The confirmation identifies the generated ID. Press Q and run the command again to verify persistence. Up/Down scroll the list; R reloads it. Long names/email addresses are abbreviated in list columns.
 
-The console module handles keyboard input, validation and display. The accounts module opens a UTC MySQL session, lists accounts, and executes a parameterised INSERT. Autocommit makes each single-statement addition durable before the UI refreshes. The ID is obtained from the same cursor that performed the write. Duplicate submissions keep the form open. Moderation and summary screens are separate roadmap items.
+The console module handles keyboard input, validation and display. The accounts module opens a UTC MySQL session, lists accounts, and executes a parameterised INSERT. Autocommit makes each single-statement addition durable before the UI refreshes. The ID is obtained from the same cursor that performed the write. Duplicate submissions keep the form open. M and S open the moderation history and summary for the highlighted account.
 
 ## Account management
 
