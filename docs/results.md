@@ -1,33 +1,38 @@
-# Working features and limitations
+# AXIOM Player Account Management System
+## What works, evidence and limitations · CEN4333
 
-## Milestone 1 — database foundation
+All four interface functions in the retained project proposal were demonstrated on Linux with MySQL: manage accounts, manage their moderation records, view joined summaries, and navigate between those screens. The two tables, fictional seed data, parameterised CRUD operations and persistent storage are implemented. This report covers the running project; the final ZIP extraction rehearsal is a separate release check.
 
-GitHub Actions ran tests/verify_mysql.py on MySQL 8.4.13. All 13 checks passed. The schema loaded from an empty database; the joined query included both the clean account and the account with two records. Ten invalid writes produced the expected MySQL errors without changing seeded rows; deleting a parent succeeded after first removing its history. [CI run](https://github.com/oshhhtv/cen4333-axiom/actions/runs/48910944036/job/150425855885?pr=2).
+### Test conditions and evidence
 
-## Milestone 2 — console
+On 11 December 2026 (US Eastern), GitHub Actions ran the [console walkthrough](https://github.com/oshhhtv/cen4333-axiom/actions/runs/48913903275?pr=8) using Ubuntu 24.04, Python 3.12, MySQL Connector/Python 9.2.0 and a MySQL 8.4 service. The [SQL foundation run](https://github.com/oshhhtv/cen4333-axiom/actions/runs/48910944036/job/150425855885?pr=2) reported MySQL 8.4.13. The console test creates its data from schema.sql then seed.sql, opens the real app in Xterm, sends keystrokes through tmux, captures the display and checks final rows using a separate connection. No production or player data is used.
 
-On Ubuntu 24.04 with Python 3.12, MySQL Connector/Python 9.2.0 and a MySQL 8.4 service, the [live walkthrough](https://github.com/oshhhtv/cen4333-axiom/actions/runs/48911618381/job/150428156694?pr=4) passed. It seeded Nova and Relay, submitted Vector via the terminal form, observed generated ID 3, quit to the shell, relaunched and re-read ID 3. A separate connection confirmed its email and active status. Four [screenshots and captions](../evidence/ledger.md) document the run. The later milestone below covers editing.
+The [screenshot ledger](../evidence/ledger.md) maps 18 cases to 28 distinct PNGs. Its account and validation images come from the [account walkthrough](https://github.com/oshhhtv/cen4333-axiom/actions/runs/48912929126?pr=6); the remaining images come from the moderation walkthrough above. See [the implementation report](implementation.md) for the queries behind each operation.
 
-## Milestone 3 — account management
+| Requirement or check | Observed result | Status / evidence |
+|---|---|---|
+| Navigation and exit | The account list opened; M and S opened the selected player's history and summary; B returned to accounts; Q returned to the shell. | Passed · U01 |
+| Add and list a player | The list initially contained Nova and Relay. Saving Vector added active account #3. | Passed · A01–A02 |
+| Search by ID or username | ID 3 and an exact username with different letter case found Vector. An absent username produced zero matches. | Passed · A03–A04 |
+| Update and retain account data | Editing #3 changed its name to VectorPrime and status to suspended. Restarting showed the same ID and saved values. | Passed · A05, V03 |
+| Cancel or confirm account deletion | Cancelling left #3 present. Confirming deletion of the player with no history then searching for its ID returned no match. | Passed · A06–A07 |
+| Reject duplicate or invalid input | Duplicate usernames and emails were rejected. A blank username and invalid numeric ID produced feedback; a corrected search found Nova. | Passed · V01, V04 |
+| Protect a parent with history | Confirming deletion of Relay failed. The account and both child records were still present in MySQL. | Passed · V02; SQL test |
+| View and add a moderation record | Relay's history showed records #1 and #2. A warning for practice lobby spam was saved as #3 with a blank expiry. | Passed · M01–M02 |
+| Update moderation and verify persistence | Record #3 was changed into a suspension with a revised reason and expiry; a new process retrieved the updated values. | Passed · M03; console test |
+| Delete only the selected record | Cancelling retained #3; confirming removed it. Both original records remained. A wrong-owner update and delete left Relay's records unchanged. | Passed · M04; database assertions |
+| Joined history, including no children | Relay's header appeared with its two records. Nova's summary included the player and an explicit empty-history message. Recording a suspension did not change Relay's active status. | Passed · S01–S02; database assertions |
 
-The [MySQL terminal walkthrough](https://github.com/oshhhtv/cen4333-axiom/actions/runs/48912929126?pr=6) exercised exact ID/name lookup, no-match feedback, renaming Vector #3 to VectorPrime, changing its status to suspended, restarting the app, cancelling a deletion and then confirming it. It also attempted to delete Relay (with history), submitted duplicate usernames/emails, and recovered from invalid input. After the console exited, an independent SQL connection verified that the two original accounts and Relay’s two original moderation records remained. See the ledger for the before/after captures.
+### SQL checks and reproduction
 
-## Milestone 4 — moderation and account summaries
+[verify_mysql.py](../tests/verify_mysql.py) runs 13 checks: load schema/seed, verify three joined rows, exercise ten rejected writes, and verify parent deletion after removal of its children. Rejection cases cover duplicate username, duplicate email, NULL email, blank username, unsupported status, missing parent, restricted parent deletion, unsupported action, blank reason and invalid expiry. Each case checks the expected MySQL error code and compares the joined data with the starting rows.
 
-The [MySQL console walkthrough](https://github.com/oshhhtv/cen4333-axiom/actions/runs/48913903275?pr=8) passed on Ubuntu 24.04 with Python 3.12 and a freshly seeded MySQL 8.4 service. From the terminal, the test added warning #3 to Relay with a blank expiry, edited the same record into a suspension with a UTC expiry, restarted and found the change. Cancelling deletion kept the row; confirming it removed only #3. The populated summary showed both original records for Relay; the empty summary still showed Nova. Calls using the wrong account ID could neither edit nor delete Relay’s history. A separate connection confirmed both original records and Relay’s active status.
+To repeat the two workflows on a pull request, run **MySQL foundation** and **Console walkthrough** in GitHub Actions. Each provisions its own MySQL service. For local database checks, use the [SQL instructions](../sql/README.md). For a manual demonstration, follow the [console guide](../app/README.md) using a freshly seeded, disposable schema. Search for Nova and Relay first, create a separate player for account edits/deletion, and use a new moderation record for edits/deletion so the original history remains available for comparison.
 
-See [the screenshot ledger](../evidence/ledger.md), cases M01–M04, S01–S02 and U01. All 18 planned ledger cases now have application captures; the final archive still needs to be extracted and checked.
+### Limitations and remaining checks
 
-## Remaining scope
-
-The final submission still needs a clean extraction and run from the packaged project root. Linux is the CI reference environment; a Windows runtime check is still pending. Full-width email addresses are abbreviated in the list.
-
-## Final submission checklist
-
-For the final run record: release commit, operating system, database and runtime versions, reset/seed procedure, test date and tester. Add one results row per feature/edge case; link actual screenshot files from the ledger. Use Passed, Failed, Partial or Not implemented, with Not run for checks awaiting execution.
-
-| Feature or check | Steps / case ID | Expected | Actual | Status | Evidence / issue |
-|---|---|---|---|---|---|
-| Added account survives restart | A02 / V03 | Same ID and values after relaunch | ID 3, Vector, active and matching email | Passed after insert and after edit | [Ledger](../evidence/ledger.md) |
-
-For every failed or incomplete item describe the exact trigger, expected and observed behaviour, impact, workaround if tested, and remaining work. For a fix, record the retest separately. Report planned exclusions (authentication, automatic moderation enforcement, networking and game integration) separately. If all required features pass, say so only after running the checks.
+- **Windows and macOS:** The end-to-end walkthrough ran on Ubuntu. Windows has a conditional curses dependency and setup instructions, but neither Windows nor macOS has a recorded interactive pass.
+- **Terminal display:** Use at least 76 columns by 18 rows. Long usernames and emails are abbreviated in the account list; the edit form contains the full values and the summary wraps email and reason text. Search is exact; it does not perform substring matching.
+- **Operation:** The prototype assumes an available MySQL service. It reports a connection error and exits if the database is unavailable. Multi-operator conflict handling and recovery from a connection loss during a form were not tested.
+- **Proposal exclusions:** Authentication, automatic suspension enforcement, a network service for players and integration with the AXIOM game were expressly outside scope. A moderation entry is historical information, not an automatic status change.
+- **Submission:** No required CRUD or summary feature failed in the recorded Linux walkthrough. Running the application from the extracted final ZIP and checking its contents remain Milestone 6 tasks.
