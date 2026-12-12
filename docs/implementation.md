@@ -1,18 +1,24 @@
 # Internal implementation description — working outline
 
-## Implemented through the first console milestone
+## From the terminal to MySQL
 
 The console runs as a Python process in the operator's terminal. At startup, app/console.py reads the MySQL configuration and prompts for a password when it has not been supplied. app/accounts.py opens a UTC session and lists accounts ordered by ID. The screen displays ID, username, email and administrative status. The database remains the source of truth: Refresh and a fresh process both execute the SELECT again.
 
 Pressing A opens a labelled username/email form. Save strips surrounding whitespace, validates the length and email format, and binds both values to an INSERT. The database supplies the primary key, creation time and active status. Autocommit commits that single statement; the application obtains the assigned ID from the insert cursor and rereads the list. A duplicate username or email leaves the form open with an explanatory message. Cancel returns to the list without submitting SQL. Quitting closes the connection.
 
-There is no separate database server inside the console executable. A fresh installation uses sql/schema.sql and sql/seed.sql on MySQL before the application starts. sql/account_history.sql demonstrates the LEFT JOIN, but the console summary screen is not yet implemented.
+There is no separate database server inside the console executable. A fresh installation uses sql/schema.sql and sql/seed.sql on MySQL before the application starts. sql/account_history.sql demonstrates the LEFT JOIN used by the console summary.
 
 ## Account management
 
 The list highlights the selected account. Searches keep the criterion visible and distinguish an empty result from an empty database. The ID form accepts positive integers in the unsigned MySQL range; the username form uses an exact comparison with the table’s case-insensitive collation. The only dynamic column name comes from a fixed mapping. The search term is passed separately as a bound parameter.
 
 Edit pre-fills the username, email and current status. Saving runs an UPDATE using the original account ID, then refreshes the list and selects that ID. The primary key and creation time are never updated. The delete prompt shows the ID and username; Enter cancels and only an explicit Y issues a DELETE. The application translates MySQL error 1451 into a message about moderation history, then reloads the account from MySQL. It never removes history on the user's behalf.
+
+## Moderation and joined summaries
+
+From the account list, M and S pass the selected account ID to `app/moderation.py`. Both views execute the same parameterised LEFT JOIN on account ID, sorting records by recorded time and then record ID. For Relay, the query returns one row per record; the summary prints the account header once and renders each record below it. For Nova, MySQL returns the account with NULL child columns. The console displays the account and “No moderation history.” A missing parent returns no rows.
+
+In the history view, A opens a form with warning selected. Save requires a reason and accepts a UTC expiry or a blank field (SQL NULL). INSERT binds the selected account ID, action, reason and expiry. MySQL sets the record ID and timestamp and checks the foreign key and expiry constraint. The app reads the generated ID, refreshes the history and selects the new row. Editing changes only action, reason and expiry. Both UPDATE and DELETE match **account ID and record ID**, so a record from another player cannot be altered through those operations. Delete names both IDs and requires Y. All writes are single statements with autocommit; a rejected statement leaves the stored row unchanged. None of these statements updates the account's administrative status.
 
 ## Items to complete for submission
 
