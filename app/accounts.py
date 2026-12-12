@@ -26,3 +26,24 @@ def add_account(db, username, email):
         cursor.execute("INSERT INTO PlayerAccounts (username, email) VALUES (%s, %s)",
                        (username, email))
         return cursor.lastrowid
+
+
+def find_accounts(db, field, value):
+    # Select the identifier from a fixed mapping; bind the user's value independently.
+    column = {"ID": "account_id", "Username": "username"}[field]
+    with db.cursor() as cursor:
+        cursor.execute("SELECT account_id, username, email, account_status "
+                       f"FROM PlayerAccounts WHERE {column} = %s", (value,))
+        return cursor.fetchall()
+
+
+def update_account(db, pk, username, email, status):
+    with db.cursor() as cursor:
+        cursor.execute("UPDATE PlayerAccounts SET username=%s, email=%s, account_status=%s "
+                       "WHERE account_id=%s", (username, email, status, pk))
+
+
+def delete_account(db, pk):
+    with db.cursor() as cursor:
+        cursor.execute("DELETE FROM PlayerAccounts WHERE account_id=%s", (pk,))
+        return cursor.rowcount == 1
